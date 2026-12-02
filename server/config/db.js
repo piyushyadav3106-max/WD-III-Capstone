@@ -1,0 +1,17 @@
+import mongoose from 'mongoose';
+import { config } from './env.js';
+import { logger } from '../utils/logger.js';
+
+export async function connectDB(uri = config.mongoUri) {
+  mongoose.set('strictQuery', true);
+  mongoose.connection.on('connected', () => logger.info('MongoDB connected'));
+  mongoose.connection.on('disconnected', () => logger.warn('MongoDB disconnected'));
+  mongoose.connection.on('error', (error) => logger.error('MongoDB error:', error.message));
+
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
+  return mongoose.connection;
+}
+
+export async function disconnectDB() {
+  await mongoose.disconnect();
+}
